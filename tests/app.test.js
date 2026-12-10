@@ -226,6 +226,34 @@ test("flow: move across weeks and into the inbox (file created on demand)", asyn
   assert.equal(model.dayTasks("2026-10-07").length, 1);
 });
 
+test("flow: an inbox task marked done goes to today, done, in one undo step", async () => {
+  await A.addTask({ kind: "inbox" }, "llamar a Ana\n  - detalle");
+  await A.addTask({ kind: "inbox" }, "otra");
+  const task = model.vault().inbox.items.find((x) => x.text === "llamar a Ana");
+  await A.toggleTask(task, true);
+  assert.ok(!/llamar a Ana/.test(disk.get("inbox.md")));
+  assert.match(disk.get("inbox.md"), /- \[ \] otra/);
+  const done = model.dayTasks(util.today()).find((x) => x.text === "llamar a Ana");
+  assert.equal(done.done, true);
+  assert.deepEqual(done.details.map((l) => l.trim()), ["- detalle"]);
+  await store.undo();
+  assert.match(disk.get("inbox.md"), /- \[ \] llamar a Ana\n  - detalle/);
+  assert.ok(!model.dayTasks(util.today()).some((x) => x.text === "llamar a Ana"));
+});
+
+test("split view: sides parse and round-trip, working days skip the weekend", async () => {
+  const nav = await import("../app/js/nav.js");
+  assert.equal(util.prevWorkday("2026-12-07"), "2026-12-04"); // Monday -> Friday
+  assert.equal(util.nextWorkday("2026-12-04"), "2026-12-07");
+  assert.equal(util.prevWorkday("2026-12-10"), "2026-12-09");
+  const doc = nav.parseSide("2026-12-09|edit|meetings/a|b.md", "x");
+  assert.deepEqual(doc, { date: "2026-12-09", mode: "edit", path: "meetings/a|b.md" });
+  assert.equal(nav.sideKey(doc), "2026-12-09|edit|meetings/a|b.md");
+  assert.deepEqual(nav.parseSide("", "2026-12-10"), { date: "2026-12-10", mode: "day", path: "" });
+  assert.equal(nav.sideKey(nav.parseSide("2026-12-09|doc|", "x")), "2026-12-09");
+  assert.match(nav.route.split("2026-12-09|doc|meetings/x y.md", "2026-12-10"), /^#\/split\/2026-12-09%7Cdoc%7Cmeetings%2Fx%20y\.md\/2026-12-10$/);
+});
+
 test("flow: reorder inside a day keeps sub-sections", async () => {
   const b = model.dayTasks("2026-09-28")[1];
   await A.moveTask(b, { kind: "day", date: "2026-09-28" }, 0);

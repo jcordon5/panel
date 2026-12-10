@@ -46,26 +46,42 @@ export async function addTask(target, text, index = Infinity) {
   }));
 }
 
+// An inbox task that gets done leaves the inbox: it goes to today's plan, done, so it is recorded on
+// the day it was done (and the inbox only holds what is still to do).
+const leavesInbox = (task, done) => done && task.kind === "inbox" && task.type === "task";
+
+async function doneToToday(task) {
+  const lines = split(content(task.path));
+  const i = findTask(lines, task.line, toggleLine(task.raw, true));
+  if (i >= 0) await moveOne({ ...task, line: i, raw: lines[i] }, { kind: "day", date: today() }, Infinity);
+}
+
 export async function toggleTask(task, done) {
-  await transaction(t("undo.toggle"), () => mutate(task.path, (text) => {
-    const lines = split(text);
-    const i = findTask(lines, task.line, task.raw);
-    if (i < 0) throw new TaskGone();
-    lines[i] = toggleLine(lines[i], done);
-    return touch(join(lines));
-  }));
+  await transaction(t("undo.toggle"), async () => {
+    await mutate(task.path, (text) => {
+      const lines = split(text);
+      const i = findTask(lines, task.line, task.raw);
+      if (i < 0) throw new TaskGone();
+      lines[i] = toggleLine(lines[i], done);
+      return touch(join(lines));
+    });
+    if (leavesInbox(task, done)) await doneToToday(task);
+  });
 }
 
 /** Mark several tasks done (or not) as one undoable change. */
 export async function toggleTasks(tasks, done) {
   await transaction(t("undo.toggle"), async () => {
-    for (const task of tasks) await mutate(task.path, (text) => {
-      const lines = split(text);
-      const i = findTask(lines, task.line, task.raw);
-      if (i < 0) return null;
-      lines[i] = toggleLine(lines[i], done);
-      return touch(join(lines));
-    });
+    for (const task of tasks) {
+      await mutate(task.path, (text) => {
+        const lines = split(text);
+        const i = findTask(lines, task.line, task.raw);
+        if (i < 0) return null;
+        lines[i] = toggleLine(lines[i], done);
+        return touch(join(lines));
+      });
+      if (leavesInbox(task, done)) await doneToToday(task);
+    }
   });
 }
 

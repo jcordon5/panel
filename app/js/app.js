@@ -31,11 +31,12 @@ import * as knowledge from "./views/knowledge.js";
 import * as graph from "./views/graph.js";
 import * as stats from "./views/stats.js";
 import * as documents from "./views/docs.js";
+import * as split from "./views/split.js";
 import { bindGlobalDrop } from "./views/capture.js";
 import { bindFileLinks } from "./documents.js";
 import { backend, setBackend, detectBackend } from "./backends.js";
 
-const VIEWS = { today: today_, inbox, week, calendar, meetings, notes, projects, project, doc, edit: editor, people, knowledge, meet: editor, documents, graph, stats };
+const VIEWS = { today: today_, inbox, week, calendar, meetings, notes, projects, project, doc, edit: editor, people, knowledge, meet: editor, documents, graph, stats, split };
 
 let current = { key: null, view: null };
 
@@ -114,7 +115,7 @@ function render() {
   const key = location.hash;
   const root = $("#view");
   const sameRoute = current.key === key;
-  if (sameRoute && current.view?.live === false) { renderSidebar(r); return; }
+  if (sameRoute && current.view?.live === false) { renderSidebar(r); current.view.refresh?.(); return; }
   const scroll = sameRoute ? root.scrollTop : 0;
   const scrollers = sameRoute ? [...root.querySelectorAll("[data-scroll-key]")].map((el) => [el.dataset.scrollKey, el.scrollLeft, el.scrollTop]) : [];
   const focus = state.focusKey || (document.activeElement?.dataset?.focusKey ?? null);
@@ -194,7 +195,7 @@ function bindGlobal() {
       n: () => quickAdd(), m: () => newMeetingDialog(), N: () => newNoteDialog(), "/": () => openPalette(),
       t: () => go(route.today()), i: () => go(route.inbox()), w: () => go(route.week()), c: () => go(route.calendar()),
       r: () => go(route.meetings()), b: () => go(route.notes()), p: () => go(route.projects()),
-      u: () => go(route.people()), k: () => go(route.knowledge()), d: () => go(route.documents()), e: () => go(route.stats()),
+      u: () => go(route.people()), k: () => go(route.knowledge()), d: () => go(route.documents()), e: () => go(route.stats()), s: () => go(split.defaultRoute()),
       "?": () => openSettings("shortcuts"),
     };
     if (actions[k] && !current.view?.keys?.[k]) { e.preventDefault(); actions[k](); return; }

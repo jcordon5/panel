@@ -1,6 +1,6 @@
 // Hash routes. Every screen has a URL, so back/forward and bookmarks work.
 
-import { weekId, monthId, today } from "./util.js";
+import { weekId, monthId, today, isISODate } from "./util.js";
 
 const enc = (p) => p.split("/").map(encodeURIComponent).join("/");
 
@@ -21,9 +21,24 @@ export const route = {
   documents: () => "#/documents",
   graph: () => "#/graph",
   stats: () => "#/stats",
+  split: (left, right) => "#/split/" + encodeURIComponent(left) + "/" + encodeURIComponent(right),
 };
 
+/** One side of the side-by-side view: "YYYY-MM-DD" (a day) or "YYYY-MM-DD|doc|path" / "YYYY-MM-DD|edit|path". */
+export function parseSide(s, fallback) {
+  const [date, mode, ...rest] = String(s || "").split("|");
+  const path = rest.join("|");
+  return { date: isISODate(date) ? date : fallback, mode: path && (mode === "doc" || mode === "edit") ? mode : "day", path };
+}
+export const sideKey = (s) => (s.mode === "day" ? s.date : [s.date, s.mode, s.path].join("|"));
+
+// A screen can send links elsewhere (the side-by-side view keeps documents in the side they were opened from).
+let rewrite = null;
+export function setRewrite(fn) { rewrite = fn; }
+const rewritten = (hash) => (rewrite && rewrite(hash)) || hash;
+
 export function go(hash) {
+  hash = rewritten(hash);
   if (location.hash === hash) window.dispatchEvent(new HashChangeEvent("hashchange"));
   else location.hash = hash;
 }
@@ -73,6 +88,7 @@ export const navForward = () => (index < stack.length - 1 ? stack[index + 1] : n
 /** Leave the current screen for `hash` without leaving a history entry behind
  *  (e.g. editor → document: going back skips the editor). */
 export function goReplace(hash) {
+  hash = rewritten(hash);
   const prev = navBack();
   if (prev && prev.hash === hash) { history.back(); return; }
   stack[index] = { hash, title: "" };

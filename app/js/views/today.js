@@ -7,7 +7,9 @@ import { vault, projectBySlug, dayItems, overdueTasks, meetingsOn, unplacedMeeti
 import { taskList, run, quickAdd, meetingPill, eventPill, seriesPill, isScattered } from "../tasks.js";
 import { wantEvents, eventsOn } from "../events.js";
 import * as A from "../actions.js";
-import { pageHeader, section, btn, progress } from "./common.js";
+import { pageHeader, section, btn, iconBtn, progress } from "./common.js";
+import { go } from "../nav.js";
+import { defaultRoute as splitRoute } from "./split.js";
 import { newMeetingDialog } from "./dialogs.js";
 import { state } from "../state.js";
 import { emptyState } from "../ui.js";
@@ -49,7 +51,7 @@ export function render(root) {
     eyebrow: greeting(),
     title: cap(fmtDate(d, "full")),
     subtitle: tasks.length ? t("today.progress", { done, total: tasks.length }) : t("today.nothing"),
-    actions: [btn(t("meeting.new"), "users", () => newMeetingDialog()), btn(t("quick.title"), "plus", () => quickAdd(), "btn-primary")],
+    actions: [iconBtn("split", t("split.open"), () => go(splitRoute())), btn(t("meeting.new"), "users", () => newMeetingDialog()), btn(t("quick.title"), "plus", () => quickAdd(), "btn-primary")],
   }));
   if (tasks.length) root.append(progress(done, tasks.length));
 

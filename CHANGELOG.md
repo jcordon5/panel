@@ -1,5 +1,15 @@
 # Changelog
 
+## 3.3.0 — 2026-12-10
+
+- **Side by side** (button in Today and Week, or <kbd>S</kbd>): the previous working day next to today, to prepare a day from
+  what you did the day before without going back and forth. Each side moves on its own — arrows skip weekends, click the date to
+  pick any day. A meeting or note you open in one side opens in that side, and you can edit it there while the other side stays on
+  its day or shows another meeting: yesterday's minutes on the left, today's meeting on the right.
+- **Done inbox tasks leave the inbox**: like meeting actions, a task you tick in the inbox no longer stays there. It goes to today's
+  plan, done, so it is recorded on the day you did it (one undo puts it back). Done tasks already in the inbox are hidden in Week
+  and Inbox; the Inbox page can still show them.
+
 ## 3.2.0 — 2026-11-17
 
 - **Stats** (sidebar, or <kbd>E</kbd>): how loaded you are over the last 4, 12 or 26 weeks. Meetings and meeting hours per week against

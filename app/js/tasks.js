@@ -316,6 +316,16 @@ function dropIndex(list, y) {
   return { i, rows };
 }
 
+/** Where a drop position falls among all the items of the list, done ones included when they are hidden. */
+function fileIndex(list, i) {
+  if (!list._all) return i;
+  const rows = [...list.querySelectorAll(":scope > .task")].filter((r) => r !== dragging.el);
+  if (i >= rows.length) return Infinity;
+  const slots = list._all.filter((x) => (x.type === "task" || x.type === "ref") && x !== dragging.el._task);
+  const k = slots.indexOf(rows[i]._task);
+  return k < 0 ? i : k;
+}
+
 document.addEventListener("dragover", (e) => {
   if (!dragging) return;
   const list = e.target.closest?.(".task-list[data-drop]");
@@ -350,7 +360,7 @@ document.addEventListener("drop", (e) => {
   if (!target) return;
   e.preventDefault();
   const { task, meeting, block } = dragging;
-  const index = list ? dropIndex(list, e.clientY).i : Infinity;
+  const index = list ? fileIndex(list, dropIndex(list, e.clientY).i) : Infinity;
   clearDrop();
   if (block) {
     const same = target.kind === block[0].kind && (target.kind !== "day" || target.date === block[0].date);
@@ -464,9 +474,16 @@ export function eventPill(ev) {
  *  add         show the "Add task" row (default: when target given)
  *  compact, showDate, showSource, draggable, empty (text)
  */
+/** Without done tasks (and without headings left with nothing under them). */
+export function openOnly(items) {
+  const out = items.filter((it) => it.type === "divider" || !it.done);
+  return out.filter((it, i) => it.type !== "divider" || (out[i + 1] && out[i + 1].type !== "divider"));
+}
+
 export function taskList(items, opts = {}) {
   const list = h("div", { class: "task-list" + (opts.compact ? " compact" : "") });
   if (opts.target && !opts.noDrop) { list.setAttribute("data-drop", ""); list._target = opts.target; }
+  if (opts.hideDone) { list._all = items; items = openOnly(items); }
   const runs = opts.groups ? projectRuns(items) : new Map();
   let head = null;
   items.forEach((it, n) => {

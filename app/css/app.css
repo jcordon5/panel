@@ -1216,3 +1216,29 @@ a.heat-cell:hover, a.heat-cell:focus-visible, .heat-cell.tip-on { box-shadow: 0 
 .stats-empty { display: flex; flex-direction: column; align-items: center; gap: 8px; color: var(--text-3); padding: 60px 20px; text-align: center; }
 .stats-foot { font-size: 12px; color: var(--text-3); margin: 22px 2px 8px; max-width: 760px; }
 @media (max-width: 900px) { .stats-grid { grid-template-columns: 1fr; } }
+
+/* ------------------------------------------------------------ side by side */
+.page-split { max-width: none; height: 100%; padding: 14px 18px 16px; }
+.split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; height: 100%; }
+.split-pane { min-width: 0; min-height: 0; display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); overflow: hidden; }
+.split-head { display: flex; align-items: center; gap: 4px; padding: 8px 10px; border-bottom: 1px solid var(--border); min-height: 52px; }
+.split-spacer { flex: 1; }
+.split-date { position: relative; display: flex; flex-direction: column; min-width: 0; padding: 2px 8px; border-radius: var(--radius-sm); cursor: pointer; }
+.split-date:hover { background: var(--surface-3); }
+.split-rel { font-size: 11.5px; font-weight: 650; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.04em; }
+.split-date.is-today .split-rel { color: var(--accent-text); }
+.split-full { font-size: 15.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.split-date-input { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; cursor: pointer; border: none; padding: 0; }
+.split-date-input::-webkit-calendar-picker-indicator { position: absolute; inset: 0; width: 100%; height: 100%; cursor: pointer; }
+.split-body { flex: 1; min-height: 0; overflow: auto; }
+.split-page.page { max-width: none; margin: 0; padding: 16px 20px 48px; }
+.split-page .unplaced { margin-bottom: 12px; }
+.split-page .editor-top { margin: -16px -20px 8px; padding: 10px 20px; }
+.split-page .editor-panes { height: calc(100vh - 330px); }
+.split-page .editor-top.has-meeting-bar ~ .editor .editor-panes { height: max(280px, calc(100vh - 370px)); }
+.split-page .doc-top .crumbs { display: none; }
+@media (max-width: 760px) {
+  .page-split { height: auto; padding: 10px; }
+  .split { grid-template-columns: 1fr; height: auto; }
+  .split-body { overflow: visible; }
+}

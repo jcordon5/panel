@@ -104,6 +104,8 @@ export function addDays(isoStr, n) { const d = parseISO(isoStr); d.setDate(d.get
 export function diffDays(a, b) { return Math.round((parseISO(a) - parseISO(b)) / 86400000); }
 export function mondayOf(isoStr) { const d = parseISO(isoStr); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return iso(d); }
 export function weekdayIndex(isoStr) { return (parseISO(isoStr).getDay() + 6) % 7; } // 0 = Monday
+export function prevWorkday(isoStr) { let d = addDays(isoStr, -1); while (weekdayIndex(d) > 4) d = addDays(d, -1); return d; }
+export function nextWorkday(isoStr) { let d = addDays(isoStr, 1); while (weekdayIndex(d) > 4) d = addDays(d, 1); return d; }
 
 export function isoWeek(isoStr) {
   const d = parseISO(isoStr);

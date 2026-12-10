@@ -28,19 +28,21 @@ import { toast, errorToast, emptyState } from "../ui.js";
 export const live = false; // the app must not re-render us while typing
 export const title = (r) => "✎ " + (vault().docs.get(r.arg)?.title || "");
 
-let session = null;
+// One editor per slot: the editor screen ("main") and each side of the side-by-side view.
+const sessions = new Map();
 
-export function leave() {
+export function leave(slot = "main") {
+  const session = sessions.get(slot);
   if (!session) return;
   session.flush();
   session.dispose();
-  session = null;
+  sessions.delete(slot);
 }
 
 window.addEventListener("beforeunload", (e) => {
-  if (session && session.dirty()) { session.flush(); e.preventDefault(); e.returnValue = ""; }
+  for (const session of sessions.values()) if (session.dirty()) { session.flush(); e.preventDefault(); e.returnValue = ""; }
 });
-document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") session?.flush(); });
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") for (const s of sessions.values()) s.flush(); });
 
 /* ------------------------------------------------------------ text helpers */
 
@@ -140,8 +142,8 @@ function wikiCompletions(path) {
 const MODES = ["live", "source", "preview"];
 const currentMode = () => (MODES.includes(state.prefs.editorMode) ? state.prefs.editorMode : "live");
 
-export function render(root, r) {
-  leave();
+export function render(root, r, slot = "main") {
+  leave(slot);
   const path = r.arg;
   const v = vault();
   const doc = v.docs.get(path);
@@ -422,9 +424,9 @@ export function render(root, r) {
     if (matchMedia("(pointer: fine)").matches && mode !== "preview") view.focus(); // phones: no keyboard until you tap
   });
 
-  session = {
+  sessions.set(slot, {
     dirty: () => value() !== saved || titleDirty,
     flush: () => { if (value() !== saved || titleDirty) autosave.flush(); },
     dispose: () => { off(); autosave.cancel(); view.destroy(); },
-  };
+  });
 }

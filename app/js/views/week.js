@@ -12,6 +12,7 @@ import { newMeetingDialog } from "./dialogs.js";
 import { go, route } from "../nav.js";
 import { state, savePrefs, requestRender } from "../state.js";
 import { menu } from "../ui.js";
+import { defaultRoute } from "./split.js";
 
 let currentStart = null;
 let lastHash = null;
@@ -54,7 +55,7 @@ export function render(root, r) {
     { label: t("common.openFile"), icon: "file", disabled: !v.docs.has(weekPath(weekId(start))), onClick: () => go(route.doc(weekPath(weekId(start)))) },
   ], { align: "end" }));
 
-  const actions = [nav];
+  const actions = [iconBtn("split", t("split.open"), () => go(defaultRoute())), nav];
   if (overdue.length) actions.unshift(btn(t("week.bringOverdue", { n: overdue.length }), "alert", () => run(A.moveTasks(overdue, { kind: "day", date: tdy }), t("today.broughtAll", { n: overdue.length })), "btn-warn"));
   actions.push(more);
 
@@ -75,7 +76,7 @@ export function render(root, r) {
       dropZone(h("div", { class: "col-head" },
         h("div", { class: "col-title" }, icon("inbox", 15), h("span", {}, t("nav.inbox"))),
         h("span", { class: "col-count" }, String(items.filter((x) => isTask(x) && !x.done).length))), { kind: "inbox" }),
-      h("div", { class: "col-body" }, taskList(items, { target: { kind: "inbox" }, compact: true, placeholder: t("task.addShort") }),
+      h("div", { class: "col-body" }, taskList(items, { target: { kind: "inbox" }, compact: true, hideDone: true, placeholder: t("task.addShort") }),
         toPlan.length ? h("div", { class: "col-actions" },
           h("div", { class: "task-divider" }, t("today.meetingActions") + " · " + toPlan.length),
           taskList(toPlan.slice(0, 20), { compact: true, showSource: true })) : null)));

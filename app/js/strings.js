@@ -609,6 +609,9 @@ export const STRINGS = {
     "stats.in.peak": "Tu periodo de más carga fue del {from} al {to}, un {pct}% por encima de tu media.",
     "stats.in.waiting": "Estás esperando a otras personas en {n} tareas.",
     "group.gatherShort": "Agrupar",
+    "inbox.showDone_one": "1 hecha", "inbox.showDone_other": "{n} hechas", "inbox.hideDone": "Ocultar hechas",
+    "split.title": "Lado a lado", "split.open": "Ayer y hoy, lado a lado", "split.prev": "Día laborable anterior", "split.next": "Día laborable siguiente",
+    "split.pick": "Elegir día", "split.backToDay": "Volver al día", "sc.split": "Ayer y hoy, lado a lado",
   },
 
   en: {
@@ -1218,5 +1221,8 @@ export const STRINGS = {
     "stats.in.peak": "Your busiest stretch was {from} to {to}, {pct}% above your average.",
     "stats.in.waiting": "You're waiting on other people for {n} tasks.",
     "group.gatherShort": "Group",
+    "inbox.showDone_one": "1 done", "inbox.showDone_other": "{n} done", "inbox.hideDone": "Hide done",
+    "split.title": "Side by side", "split.open": "Yesterday and today, side by side", "split.prev": "Previous working day", "split.next": "Next working day",
+    "split.pick": "Pick a day", "split.backToDay": "Back to the day", "sc.split": "Yesterday and today, side by side",
   },
 };
